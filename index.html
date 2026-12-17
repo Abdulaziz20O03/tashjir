@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>أصول الفقه — المكتبة التفاعلية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <div class="mobile-header-top">
+        <div class="mobile-brand">
+          <button type="button" class="icon-btn" onclick="toggleSidebar(true)" aria-label="Menyu">☰</button>
+          <div class="mobile-title-wrap">
+            <div class="mobile-title" id="mobile-book-title">المكتبة التفاعلية</div>
+            <div class="mobile-sub" id="mobile-chapter-sub">جاري التحميل...</div>
+          </div>
+        </div>
+        <div class="mobile-actions">
+          <div class="mini-seg" role="tablist" aria-label="وضع العرض">
+            <button type="button" class="mini-seg-btn active" id="mob-mode-map" onclick="setMode('map')">خريطة</button>
+            <button type="button" class="mini-seg-btn" id="mob-mode-focus" onclick="setMode('focus')">تركيز</button>
+            <button type="button" class="mini-seg-btn" id="mob-mode-outline" onclick="setMode('outline')">قائمة</button>
+          </div>
+          <button type="button" class="icon-btn" onclick="openSearchFocus()" title="بحث شامل">🔍</button>
+        </div>
+      </div>
+      <nav class="mobile-tabs" id="mobile-tabs" aria-label="صفحات الكتاب"></nav>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- Persistent Collapsible Desktop RTL Sidebar / Mobile Slide-Over Drawer -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div style="min-width:0;">
+          <div class="brand-title" id="app-title">أصول الفقه — المكتبة التفاعلية</div>
+          <div class="brand-sub" id="app-subtitle">الشجرات الفقهية والأصولية</div>
+        </div>
+        <button type="button" class="icon-btn sidebar-close" onclick="toggleSidebar(false)" aria-label="Yopish">✕</button>
+        <button type="button" class="icon-btn sidebar-collapse-btn" onclick="toggleDesktopSidebar()" title="Yon panelni yopish (ekranni bo‘shatish)" aria-label="Yon panelni yopish">❯</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="field-label">
+          <span>KITOB (الكتاب)</span>
+          <span id="books-count-label" dir="ltr"></span>
+        </div>
+        <select id="book-select" class="book-select" aria-label="اختيار الكتاب"></select>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="global-search" class="search-input" placeholder="بحث شامل بدون تشكيل..." oninput="onSearchInput(this.value)">
+          <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()">✕</button>
+        </div>
+        <div class="search-scope">
+          <label>
+            <input type="checkbox" id="search-all-books" onchange="onSearchInput(document.getElementById('global-search').value)">
+            <span>Barcha kitoblardan</span>
+          </label>
+          <span id="search-count" class="search-count-badge" dir="ltr"></span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="segmented segmented-3" role="tablist">
+          <button type="button" class="seg-btn active" id="btn-mode-map" onclick="setMode('map')" title="الشجرة الكاملة">الخريطة</button>
+          <button type="button" class="seg-btn" id="btn-mode-focus" onclick="setMode('focus')" title="عرض التركيز">التركيز</button>
+          <button type="button" class="seg-btn" id="btn-mode-outline" onclick="setMode('outline')" title="القائمة والبحث">القائمة</button>
+        </div>
+      </div>
+
+      <div class="chapters-list-wrap" id="sidebar-chapters"></div>
+
+      <div class="sidebar-footer">
+        <div class="tools-row">
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="icon-btn" onclick="changeFont(-1)" title="تصغير الخط">أ-</button>
+            <button type="button" class="icon-btn" onclick="changeFont(1)" title="تكبير الخط">أ+</button>
+          </div>
+          <button type="button" class="icon-btn" id="btn-theme" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
+        </div>
+        <a href="admin.html" class="admin-link">
+          <span id="admin-status-text">⚙️ Admin panel</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <div class="status-banner" id="status-banner">
+        <span id="status-banner-text"></span>
+        <button type="button" class="banner-close" onclick="dismissBanner()" title="Yopish" aria-label="Yopish">✕</button>
+      </div>
+
+      <!-- Desktop Subtle Top Strip -->
+      <div class="canvas-topbar" id="canvas-topbar">
+        <div class="canvas-topbar-right">
+          <button type="button" class="dock-btn sidebar-expand-btn" onclick="toggleDesktopSidebar()" title="Yon panelni ochish">☰ <span dir="ltr">Menyu</span></button>
+          <div class="canvas-chapter-info">
+            <div class="canvas-chapter-title" id="desktop-chapter-title">...</div>
+            <div class="canvas-chapter-sub" id="desktop-chapter-sub"></div>
+          </div>
+        </div>
+        <div class="canvas-pager">
+          <button type="button" class="dock-btn" id="top-prev" onclick="stepChapter(-1)">→ السابقة</button>
+          <button type="button" class="dock-btn primary" id="top-next" onclick="stepChapter(1)">التالية ←</button>
+        </div>
+      </div>
+
+      <!-- 1. Full Mind Map View -->
+      <section id="map-view" aria-label="خريطة الشجرة">
+        <div id="stage">
+          <svg id="edges-svg"></svg>
+          <div id="nodes-layer"></div>
+        </div>
+
+        <div class="map-dock" id="map-dock">
+          <button type="button" class="dock-btn mobile-only" id="dock-prev" onclick="stepChapter(-1)">→ السابقة</button>
+          <button type="button" class="dock-btn primary mobile-only" id="dock-next" onclick="stepChapter(1)">التالية ←</button>
+          <div class="dock-sep mobile-only"></div>
+          <button type="button" class="dock-btn" onclick="zoomBy(1.22, undefined, undefined, true)" title="تكبير">+</button>
+          <button type="button" class="dock-btn zoom-readout" id="map-zoom-label" onclick="fitView(true, true)" title="توسيط وملاءمة">100%</button>
+          <button type="button" class="dock-btn" onclick="zoomBy(0.82, undefined, undefined, true)" title="تصغير">−</button>
+          <button type="button" class="dock-btn" onclick="fitView(true, true)" title="توسيط">توسيط</button>
+          <div class="dock-sep"></div>
+          <button type="button" class="dock-btn" onclick="expandAllMap()">فتح الكل</button>
+          <button type="button" class="dock-btn" onclick="collapseToLevel(2)">طيّ</button>
+        </div>
+
+        <div class="kbd-hint">
+          <kbd>Ctrl+K</kbd> Search &nbsp;•&nbsp; <kbd>←</kbd>/<kbd>→</kbd> Chapter &nbsp;•&nbsp; <kbd>+</kbd>/<kbd>-</kbd>/<kbd>0</kbd> Zoom &nbsp;•&nbsp; <kbd>2×Click</kbd> Fit
+        </div>
+
+        <!-- Node Detail / Note Drawer -->
+        <aside class="detail-drawer" id="detail-drawer" aria-label="تفاصيل الفرع">
+          <div class="detail-header">
+            <div class="detail-path" id="detail-path"></div>
+            <button type="button" class="icon-btn" style="height:26px;min-width:26px;padding:0;" onclick="closeDetailDrawer()">✕</button>
+          </div>
+          <div class="detail-body" id="detail-body"></div>
+        </aside>
+      </section>
+
+      <!-- 2. Focus Mode View (Now with Zoom Dock + Ctrl+Wheel + Pinch Zoom!) -->
+      <section id="focus-view" aria-label="وضع التركيز">
+        <div class="focus-topbar">
+          <div class="focus-nav-btns">
+            <button type="button" class="dock-btn" id="focus-btn-back" onclick="focusGoBack()" disabled>→ رجوع</button>
+            <button type="button" class="dock-btn" id="focus-btn-root" onclick="focusGoRoot()" disabled>البداية</button>
+          </div>
+          <nav class="focus-breadcrumbs" id="focus-breadcrumbs" aria-label="مسار الشجرة"></nav>
+        </div>
+
+        <div class="focus-scroll" id="focus-scroll">
+          <div class="focus-container" id="focus-container">
+            <div class="focus-stage" id="focus-stage">
+              <svg class="focus-svg" id="focus-svg"></svg>
+              <div class="focus-parent-col" id="focus-parent-col"></div>
+              <div class="focus-children-col" id="focus-children-col"></div>
+            </div>
+            <div class="focus-siblings-bar" id="focus-siblings-bar"></div>
+            <div class="page-pager" id="focus-pager"></div>
+            <div class="footer-note" id="focus-footer-note"></div>
+          </div>
+        </div>
+
+        <!-- Floating Zoom Dock for Focus Mode -->
+        <div class="map-dock focus-dock" id="focus-dock" aria-label="تكبير وتصغير">
+          <button type="button" class="dock-btn" onclick="changeFocusZoom(0.12)" title="تكبير (+ / Ctrl+Wheel)">+</button>
+          <button type="button" class="dock-btn zoom-readout" id="focus-zoom-label" onclick="resetFocusZoom()" title="إرجاع الحجم الطبيعي (0)">100%</button>
+          <button type="button" class="dock-btn" onclick="changeFocusZoom(-0.12)" title="تصغير (− / Ctrl+Wheel)">−</button>
+          <div class="dock-sep"></div>
+          <button type="button" class="dock-btn" onclick="setMode('map')" title="عرض الشجرة الكاملة">الخريطة ↖</button>
+        </div>
+
+        <div class="kbd-hint">
+          <kbd>Ctrl+Wheel</kbd> Zoom &nbsp;•&nbsp; <kbd>+</kbd>/<kbd>-</kbd>/<kbd>0</kbd> &nbsp;•&nbsp; <kbd>Backspace</kbd> Orqaga
+        </div>
+      </section>
+
+      <!-- 3. Outline & Global Search View -->
+      <section id="outline-view" aria-label="القائمة والبحث">
+        <div class="outline-container">
+          <div class="search-mobile-bar">
+            <div class="search-wrap" style="flex:1;">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="mobile-search-input" class="search-input" placeholder="بحث شامل بدون تشكيل..." oninput="onSearchInput(this.value)">
+              <button type="button" id="mobile-search-clear" class="search-clear" onclick="clearSearch()">✕</button>
+            </div>
+          </div>
+          <div class="outline-toolbar" id="outline-toolbar">
+            <span id="outline-info-badge" style="font-family:var(--font-ui);font-size:12px;color:var(--text-muted);"></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="dock-btn" onclick="toggleAllOutline(true)">فتح الكل</button>
+              <button type="button" class="dock-btn" onclick="toggleAllOutline(false)">طيّ الكل</button>
+            </div>
+          </div>
+          <div id="outline-root"></div>
+          <div class="page-pager" id="outline-pager"></div>
+          <div class="footer-note" id="footer-note"></div>
+        </div>
+      </section>
+
+      <!-- Loading / Empty Overlay -->
+      <div class="state-overlay" id="state-overlay">
+        <div class="state-card">
+          <div class="spinner"></div>
+          <h2>Baza yuklanmoqda...</h2>
+          <p>Supabase serveridan kitoblar va shajaralar olinmoqda.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
