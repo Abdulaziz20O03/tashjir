@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="uz" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Usul Kutubxona</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #F0F2F5;
+      --text: #1A202C;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #0F6E56;
+      --accent-hover: #0B5845;
+      --accent-soft: #E6F4F0;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --ok-bg: #DCFCE7;
+      --ok-text: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    .ar {
+      font-family: "Noto Naskh Arabic", "Traditional Arabic", Tahoma, sans-serif;
+      direction: rtl;
+      text-align: right;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .login-wrap {
+      max-width: 420px;
+      margin: 60px auto;
+      padding: 0 16px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { background: var(--danger-soft); border-color: #FECACA; color: var(--danger); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea.code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12.5px;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.5;
+      min-height: 300px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat-num { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 12px; color: var(--muted); }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 9px;
+      background: #FAFBFD;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-err { background: var(--danger-soft); color: var(--danger); }
+    .msg {
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.err { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .msg.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #BBF7D0; }
+    .msg.warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #FDE68A; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      overflow-y: auto;
+      padding: 20px 12px;
+    }
+    .modal-backdrop.open { display: block; }
+    .modal {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .tree-node-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--nc, #0F6E56);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #FFFFFF;
+    }
+    .tree-node-children {
+      margin-left: 18px;
+      padding-left: 12px;
+      border-left: 2px dashed var(--border);
+      margin-top: 8px;
+    }
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .node-inputs {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 640px) {
+      .node-inputs { grid-template-columns: 1fr; }
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 100;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="login-wrap">
+    <div class="card">
+      <h2 style="margin:0 0 6px;">Admin Panelga kirish</h2>
+      <p style="margin:0 0 16px;font-size:13px;color:var(--muted);">Usul Kutubxona — Supabase boshqaruv tizimi</p>
+      <div id="login-msg" class="msg"></div>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" value="turgunovabdulaziz03@gmail.com" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Parol (Authentication -> Users da qo‘ygan parolingiz)</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;" id="login-btn">Kirish</button>
+      </form>
+      <div style="margin-top:14px;text-align:center;">
+        <a href="index.html" style="font-size:13px;color:var(--accent);text-decoration:none;">← Kutubxonaga qaytish</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="dashboard" style="display:none;">
+    <header>
+      <div class="brand">
+        <span>📚 Usul Kutubxona — Admin</span>
+        <span id="user-badge" class="badge badge-ok"></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="index.html" class="btn">Saytni ko‘rish ↗</a>
+        <button type="button" class="btn" id="btn-logout">Chiqish</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="global-msg" class="msg"></div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num" id="stat-books">0</div><div class="stat-lbl">Jami kitoblar</div></div>
+        <div class="stat"><div class="stat-num" id="stat-chapters">0</div><div class="stat-lbl">Jami bob / shajaralar</div></div>
+        <div class="stat"><div class="stat-num" id="stat-public">0</div><div class="stat-lbl">Ommaga ochiq boblar</div></div>
+        <div class="stat"><div class="stat-num" id="stat-nodes">0</div><div class="stat-lbl">Jami shoxcha (tugun)</div></div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="chapters">Boblar / Shajaralar</button>
+        <button type="button" class="tab-btn" data-tab="books">Kitoblar</button>
+        <button type="button" class="tab-btn" data-tab="import">Import va Zaxira (Backup)</button>
+        <button type="button" class="tab-btn" data-tab="diag">Tekshiruv</button>
+      </div>
+
+      <!-- TAB: CHAPTERS -->
+      <div id="tab-chapters" class="tab-pane">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="admin-book-filter" style="font-size:13px;font-weight:600;">Kitob:</label>
+              <select id="admin-book-filter" style="width:auto;min-width:240px;"></select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-new-chapter">+ Yangi bob</button>
+              <button type="button" class="btn" id="btn-quick-seed-2">Nur al-Anvor (4 sahifa) yuklash</button>
+            </div>
+          </div>
+          <div id="chapters-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB: BOOKS -->
+      <div id="tab-books" class="tab-pane" style="display:none;">
+        <div class="card">
+          <h3 style="margin-top:0;">Yangi kitob qo‘shish / tahrirlash</h3>
+          <form id="book-form">
+            <input type="hidden" id="book-id">
+            <div class="grid-2">
+              <div class="field"><label>Kitob nomi (arabcha/o‘zbekcha)*</label><input type="text" id="book-title" class="ar" required placeholder="نور الأنوار شرح المنار"></div>
+              <div class="field"><label>Muallif</label><input type="text" id="book-author" class="ar" placeholder="ملا جيون"></div>
+              <div class="field"><label>Slug (URL qisqa nomi, lotincha)*</label><input type="text" id="book-slug" required placeholder="noor-al-anwar"></div>
+              <div class="field"><label>Tartib raqami</label><input type="number" id="book-order" value="1"></div>
+            </div>
+            <div class="field"><label>Qisqa tavsif</label><input type="text" id="book-desc" class="ar" placeholder="أصول الفقه الحنفي"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;">
+                <input type="checkbox" id="book-public">
+                <span>Ommaga ochiq (<code>is_public = true</code>)</span>
+              </label>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn" id="btn-book-reset" style="display:none;">Bekor qilish</button>
+                <button type="submit" class="btn btn-primary">Kitobni saqlash</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Mavjud kitoblar</h3>
+          <div id="books-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB: IMPORT / BACKUP -->
+      <div id="tab-import" class="tab-pane" style="display:none;">
+        <div class="card">
+          <h3 style="margin-top:0;">1. Boshlang‘ich 4 ta sahifani yuklash (Nur al-Anvor 269–287)</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">
+            Papkadagi <code>seed_data.json</code> faylidan «نور الأنوار شرح المنار» kitobi va 4 ta shajara sahifasini (161 tugun) bir bosishda bazaga yozadi. Bir marta qo‘shilgan boblar qayta takrorlanmaydi.
+          </p>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="seed-public" checked>
+              <span>Darhol ommaga ochiq (<code>is_public = true</code>) qilib yuklash</span>
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-seed-load">seed_data.json ni bazaga yuklash</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">2. Yangi bobni JSON orqali import qilish</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">
+            Kelajakda tayyorlangan bob JSON kodini (bitta bob obyekti, boblar massivi yoki oddiy <code>{title, children}</code> daraxti) shu yerga tashlang:
+          </p>
+          <div class="grid-2">
+            <div class="field">
+              <label>Qaysi kitobga qo‘shiladi?</label>
+              <select id="import-book-select"></select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:8px;">
+                <input type="checkbox" id="import-public">
+                <span>Ommaga ochiq holda qo‘shish</span>
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <label>JSON kodi</label>
+            <textarea id="import-json" class="code" style="min-height:180px;" placeholder='{"numAr":"٥","tabLabel":"البيانات الخمسة","tree":{"title":"البيانات الخمسة","children":[]}}'></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-import-json">JSON ni tekshirib bazaga qo‘shish</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">3. To‘liq baza zaxirasi (Backup — JSON)</h3>
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">
+            Yillar davomida yig‘gan barcha kitob va shajaralaringizni bitta <code>.json</code> faylga yuklab olib saqlang. Kerak bo‘lsa istalgan Supabase loyihasiga qayta tiklashingiz mumkin.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary" id="btn-export-backup">Butun bazani yuklab olish (Backup)</button>
+            <label class="btn" style="cursor:pointer;">
+              Zaxiradan tiklash (.json)
+              <input type="file" id="input-restore-backup" accept=".json" style="display:none;">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: DIAGNOSTICS -->
+      <div id="tab-diag" class="tab-pane" style="display:none;">
+        <div class="card">
+          <h3 style="margin-top:0;">Ulanish va hisob tekshiruvi</h3>
+          <div id="diag-content" style="font-size:13.5px;line-height:1.8;"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Muhim eslatmalar</h3>
+          <ul style="font-size:13.5px;color:var(--muted);padding-left:20px;line-height:1.7;">
+            <li><strong>Supabase bepul tarif pauzasi:</strong> Agar 7 kun davomida bazaga hech qanday so‘rov kelmasa, Supabase loyihani vaqtincha to‘xtatib qo‘yadi (1 tugma bilan qayta uyg‘otiladi).</li>
+            <li><strong>Xavfsizlik:</strong> Begonalar ro‘yxatdan o‘tmasligi uchun Supabase → Authentication → Sign In / Providers ichida <em>Allow new users to sign up</em> o‘chirilgan bo‘lsin.</li>
+            <li><strong>Live Server:</strong> Saytni har doim VS Code Live Server (<code>http://127.0.0.1:5500</code>) orqali oching — faylni to‘g‘ridan-to‘g‘ri bosib ochmang.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter Dual Editor Modal -->
+  <div class="modal-backdrop" id="chapter-modal">
+    <div class="modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <h3 style="margin:0;" id="modal-title">Bobni tahrirlash</h3>
+        <button type="button" class="btn btn-sm" id="btn-modal-close">✕ Yopish</button>
+      </div>
+      <div id="modal-msg" class="msg"></div>
+
+      <div class="grid-2">
+        <div class="field"><label>Sahifa raqami (١, ٢, ٣...)</label><input type="text" id="ch-num" class="ar"></div>
+        <div class="field"><label>Tartib raqami</label><input type="number" id="ch-order" value="1"></div>
+      </div>
+      <div class="field"><label>Tab sarlavhasi (tab_label)*</label><input type="text" id="ch-tab" class="ar" required></div>
+      <div class="grid-2">
+        <div class="field"><label>Qisqa nom (short_label)</label><input type="text" id="ch-short" class="ar"></div>
+        <div class="field"><label>Ostki sarlavha (subtitle)</label><input type="text" id="ch-sub" class="ar"></div>
+      </div>
+      <div class="field"><label>Pastki izoh (footer_note)</label><input type="text" id="ch-footer" class="ar"></div>
+      <div style="margin-bottom:14px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="ch-public">
+          <span>Ommaga ochiq (<code>is_public = true</code>)</span>
+        </label>
+      </div>
+
+      <div class="tabs" style="margin-bottom:10px;">
+        <button type="button" class="tab-btn active" id="ed-tab-visual">Vizual shoxcha muharriri</button>
+        <button type="button" class="tab-btn" id="ed-tab-json">Xom JSON muharriri</button>
+      </div>
+
+      <div id="ed-visual-pane" style="max-height:460px;overflow-y:auto;padding:8px;background:var(--surface-2);border-radius:11px;border:1px solid var(--border);"></div>
+
+      <div id="ed-json-pane" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span id="json-valid-badge" class="badge badge-ok">JSON tayyor</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" id="btn-format-json">Formatlash</button>
+            <button type="button" class="btn btn-sm" id="btn-copy-json">Nusxalash</button>
+          </div>
+        </div>
+        <textarea id="ch-json" class="code"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+        <button type="button" class="btn" id="btn-modal-cancel">Bekor qilish</button>
+        <button type="button" class="btn btn-primary" id="btn-modal-save">Bazaga saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
